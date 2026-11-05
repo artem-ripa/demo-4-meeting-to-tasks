@@ -8,7 +8,11 @@ let app: FastifyInstance;
 function start(isFfmpegAvailable = async () => true): FastifyInstance {
   app = buildApp(
     { apiKey: API_KEY, logLevel: 'silent', maxUploadBytes: 1024, tmpDir: 'unused' },
-    { isFfmpegAvailable, transcription: { transcribeFile: vi.fn() } },
+    {
+      isFfmpegAvailable,
+      transcription: { transcribeFile: vi.fn() },
+      extraction: { extract: vi.fn() },
+    },
   );
   return app;
 }

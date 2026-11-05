@@ -2,8 +2,10 @@ import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { AppError, type ErrorResponse } from './lib/errors.js';
 import { loggerOptions } from './lib/logger.js';
+import { registerExtractRoutes } from './routes/extract.js';
 import { registerHealthRoutes, type HealthDeps } from './routes/health.js';
 import { registerTranscribeRoutes } from './routes/transcribe.js';
+import type { ExtractionService } from './services/extraction.js';
 import type { TranscriptionService } from './services/transcription.js';
 
 export interface AppOptions {
@@ -15,6 +17,7 @@ export interface AppOptions {
 
 export interface AppDeps extends HealthDeps {
   transcription: TranscriptionService;
+  extraction: ExtractionService;
 }
 
 function digest(value: string): Buffer {
@@ -93,5 +96,6 @@ export function buildApp(options: AppOptions, deps: AppDeps): FastifyInstance {
     tmpDir: options.tmpDir,
     maxUploadBytes: options.maxUploadBytes,
   });
+  registerExtractRoutes(app, { extraction: deps.extraction });
   return app;
 }

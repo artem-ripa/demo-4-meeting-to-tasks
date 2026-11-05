@@ -11,6 +11,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
     "@fastify/multipart": "10.1.7",
     "fastify": "5.12.8",
     "openai": "7.52.0",

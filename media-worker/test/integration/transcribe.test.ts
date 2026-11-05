@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../src/app.js';
 import { runProcess } from '../../src/lib/process.js';
 import type { SttProvider, SttRequest } from '../../src/providers/stt.js';
@@ -47,7 +47,7 @@ function start(stt: SttProvider, chunkMaxBytes: number, maxUploadBytes = 10 * 10
   });
   app = buildApp(
     { apiKey: API_KEY, logLevel: 'silent', maxUploadBytes, tmpDir },
-    { isFfmpegAvailable: async () => true, transcription },
+    { isFfmpegAvailable: async () => true, transcription, extraction: { extract: vi.fn() } },
   );
   return app;
 }
