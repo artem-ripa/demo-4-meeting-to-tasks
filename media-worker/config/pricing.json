@@ -1,0 +1,14 @@
+{
+  "_comment": "USD. Estimates only; verify against provider pricing pages. Checked 2026-11-05.",
+  "stt": {
+    "whisper-1": { "perMinute": 0.006 },
+    "gpt-transcribe": { "perMinute": 0.0045 }
+  },
+  "llm": {
+    "claude-opus-5-5": { "inputPerMTok": 4, "outputPerMTok": 20 },
+    "claude-sonnet-5-5": { "inputPerMTok": 2, "outputPerMTok": 10 },
+    "claude-haiku-5-5": { "inputPerMTok": 0.1, "outputPerMTok": 0.5 },
+    "gpt-6.1-sol": { "inputPerMTok": 2, "outputPerMTok": 10 },
+    "gpt-6.1-terra": { "inputPerMTok": 1, "outputPerMTok": 5 }
+  }
+}

@@ -1,0 +1,48 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local overrides
+.env
+.env.*
+!.env.example
+*.local.*
+*.pem
+*.key
+credentials*.json
+!n8n/credentials.template.json
+
+# Runtime data
+.n8n/
+n8n_data/
+postgres_data/
+tmp/
+*.log
+
+# Media: recordings may contain personal data and are heavy
+*.mp3
+*.mp4
+*.m4a
+*.wav
+*.ogg
+*.oga
+*.opus
+*.webm
+*.mov
+*.mkv
+*.flac
+*.aac
+demo-audio/
+
+# Eval runs against real data stay local; published results are named explicitly
+evals/results/*.local.md
+evals/results/raw/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/

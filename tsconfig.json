@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "scripts/**/*.ts",
+    "evals/**/*.ts",
+    "media-worker/src/**/*.ts",
+    "media-worker/test/**/*.ts"
+  ]
+}
