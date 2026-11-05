@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../src/app.js';
 
@@ -7,8 +7,8 @@ let app: FastifyInstance;
 
 function start(isFfmpegAvailable = async () => true): FastifyInstance {
   app = buildApp(
-    { apiKey: API_KEY, logLevel: 'silent', maxUploadBytes: 1024 },
-    { isFfmpegAvailable },
+    { apiKey: API_KEY, logLevel: 'silent', maxUploadBytes: 1024, tmpDir: 'unused' },
+    { isFfmpegAvailable, transcription: { transcribeFile: vi.fn() } },
   );
   return app;
 }

@@ -3,14 +3,19 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { AppError, type ErrorResponse } from './lib/errors.js';
 import { loggerOptions } from './lib/logger.js';
 import { registerHealthRoutes, type HealthDeps } from './routes/health.js';
+import { registerTranscribeRoutes } from './routes/transcribe.js';
+import type { TranscriptionService } from './services/transcription.js';
 
 export interface AppOptions {
   apiKey: string;
   logLevel: string;
   maxUploadBytes: number;
+  tmpDir: string;
 }
 
-export type AppDeps = HealthDeps;
+export interface AppDeps extends HealthDeps {
+  transcription: TranscriptionService;
+}
 
 function digest(value: string): Buffer {
   return createHash('sha256').update(value).digest();
@@ -83,5 +88,10 @@ export function buildApp(options: AppOptions, deps: AppDeps): FastifyInstance {
   });
 
   registerHealthRoutes(app, deps);
+  registerTranscribeRoutes(app, {
+    transcription: deps.transcription,
+    tmpDir: options.tmpDir,
+    maxUploadBytes: options.maxUploadBytes,
+  });
   return app;
 }

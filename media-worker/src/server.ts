@@ -1,6 +1,11 @@
+import OpenAI from 'openai';
 import { buildApp } from './app.js';
-import { ConfigError, loadEnv } from './config/env.js';
+import { ConfigError, loadEnv, type Env } from './config/env.js';
 import { runProcess } from './lib/process.js';
+import { createOpenAiStt } from './providers/stt.js';
+import { createFfmpegTools } from './services/media.js';
+import { loadPricing, type Pricing } from './services/pricing.js';
+import { createTranscriptionService } from './services/transcription.js';
 
 async function isFfmpegAvailable(): Promise<boolean> {
   try {
@@ -10,15 +15,37 @@ async function isFfmpegAvailable(): Promise<boolean> {
   }
 }
 
+function buildTranscription(env: Env, pricing: Pricing) {
+  // Retries are handled by withRetry so that every provider follows the same policy.
+  const client = new OpenAI({
+    apiKey: env.OPENAI_API_KEY,
+    timeout: env.STT_TIMEOUT_MS,
+    maxRetries: 0,
+  });
+  return createTranscriptionService({
+    media: createFfmpegTools(),
+    stt: createOpenAiStt({ client, model: env.STT_MODEL }),
+    pricing,
+    config: {
+      sttModel: env.STT_MODEL,
+      chunkMaxBytes: env.STT_CHUNK_MAX_MB * 1024 * 1024,
+      concurrency: env.STT_CONCURRENCY,
+      languageHint: env.STT_LANGUAGE_HINT,
+    },
+  });
+}
+
 async function main(): Promise<void> {
   const env = loadEnv();
+  const pricing = await loadPricing(env.PRICING_FILE);
   const app = buildApp(
     {
       apiKey: env.WORKER_API_KEY,
       logLevel: env.LOG_LEVEL,
       maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
+      tmpDir: env.TMP_DIR,
     },
-    { isFfmpegAvailable },
+    { isFfmpegAvailable, transcription: buildTranscription(env, pricing) },
   );
   await app.listen({ host: env.HOST, port: env.PORT });
 }
