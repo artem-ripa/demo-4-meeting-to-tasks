@@ -7,6 +7,7 @@
     "scripts/**/*.ts",
     "evals/**/*.ts",
     "media-worker/src/**/*.ts",
-    "media-worker/test/**/*.ts"
+    "media-worker/test/**/*.ts",
+    "vitest.config.ts"
   ]
 }

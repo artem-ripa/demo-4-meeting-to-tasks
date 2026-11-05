@@ -14,18 +14,22 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "npm test --workspace media-worker",
-    "test:coverage": "npm run test:coverage --workspace media-worker",
-    "build": "npm run build --workspace media-worker"
+    "test": "vitest run && npm test --workspace media-worker",
+    "test:coverage": "vitest run && npm run test:coverage --workspace media-worker",
+    "build": "npm run build --workspace media-worker",
+    "notion:setup": "tsx --env-file=.env scripts/setup-notion.ts",
+    "notion:seed": "tsx --env-file=.env scripts/seed-people.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@notionhq/client": "5.31.0",
     "@types/node": "26.6.6",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.9.10",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.1"
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
   }
 }
