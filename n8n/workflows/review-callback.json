@@ -1,0 +1,1297 @@
+{
+  "id": "mttReviewCallback",
+  "name": "review-callback",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6bac3fb3-77cc-5262-8855-033c5e156f17",
+      "name": "Note: State lives in Notion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -200
+      ],
+      "parameters": {
+        "content": "## State lives in Notion\nEach press loads the draft from the meeting page and writes it back, so nothing depends on n8n memory or a restart.",
+        "width": 460,
+        "height": 170,
+        "color": 7
+      }
+    },
+    {
+      "id": "96b080a6-b521-5c7e-9dc3-a5746fae95cb",
+      "name": "Note: Double-tap protection",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        -240
+      ],
+      "parameters": {
+        "content": "## Double-tap protection\nConfirm and cancel first take a Postgres claim: only one concurrent press wins. Each task also has a stable Task key, so a retry after a partial failure finds existing tasks instead of duplicating them.",
+        "width": 560,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "d5998ce4-ce5a-5b31-98db-5ccd2d1f439d",
+      "name": "Receive button press",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "d9a42271-5245-5c44-9520-29b7aec1ffbb",
+      "name": "Parse callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/review/parse",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { callbackData: $json.callbackData } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "ef0f3549-1be0-5af2-8261-33c7a70adc1c",
+      "name": "Known button?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action !== null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "f154224a-7d9f-503f-a7f8-a5b32620bbe8"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "277bc3f5-1fe5-50c0-9b56-ffbc07ae33e5",
+      "name": "Dismiss unknown button",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/answerCallbackQuery",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { callback_query_id: $('Receive button press').first().json.callbackQueryId } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "c4931937-e5e6-54ca-9245-4efe191f2e00",
+      "name": "Load meeting",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages/{{ $json.meetingId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "2e064d0d-4865-5022-9d03-b936fad74ecb",
+      "name": "Fetch people",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/data_sources/{{ $env.NOTION_PEOPLE_DS_ID }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { page_size: 100 } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "82f9028f-fa34-531f-8f7c-c0b50e1974af",
+      "name": "Parse people",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/people/parse",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { results: $json.results } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "f10de125-92ac-5d87-af78-2953a23e47a2",
+      "name": "Apply button press",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/review/apply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { callbackData: $('Receive button press').first().json.callbackData, meetingPage: $(\"Load meeting\").first().json, directory: $json.directory } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "7e210a71-3ed9-52d4-bb25-e824da5107cd",
+      "name": "Answer button press",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/answerCallbackQuery",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { callback_query_id: $('Receive button press').first().json.callbackQueryId, text: $json.toast } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "8dd64aca-e43e-5c95-bfdf-9d3b8c4cfcb7",
+      "name": "Route by outcome",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "c9db013c-df34-55e5-ae6a-ccb8f32458d6",
+                    "leftValue": "={{ $('Apply button press').first().json.kind }}",
+                    "rightValue": "toggle",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "toggle"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "777daa2b-1ae2-5d2b-890c-94cf052ea8e3",
+                    "leftValue": "={{ $('Apply button press').first().json.kind }}",
+                    "rightValue": "cancel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "86785acc-4ef6-59dc-95c1-9e7f8e4941f2",
+                    "leftValue": "={{ $('Apply button press').first().json.kind }}",
+                    "rightValue": "confirm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "confirm"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      }
+    },
+    {
+      "id": "edc97bea-9699-5448-a964-91a017a34dc1",
+      "name": "Save draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        -200
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages/{{ $('Apply button press').first().json.meetingId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { properties: $('Apply button press').first().json.meetingProperties } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "e574f31e-b871-570a-9d6c-d378709ac88e",
+      "name": "Update review message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        -200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/editMessageText",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Receive button press').first().json.chatId, message_id: $('Receive button press').first().json.messageId, text: $('Apply button press').first().json.review.text, reply_markup: $('Apply button press').first().json.review.reply_markup } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "dbf397a8-40a9-5494-a0c5-6a898d085628",
+      "name": "Claim cancel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH inserted AS (INSERT INTO claims (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING 1) SELECT count(*)::int AS claimed FROM inserted",
+        "options": {
+          "queryReplacement": "={{ [$('Apply button press').first().json.claimKey] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      }
+    },
+    {
+      "id": "5cf7895d-ea97-509c-8bc3-cda2e1a9f622",
+      "name": "Cancel claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.claimed === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "288ef0b8-1179-547d-b0e9-9f6379239899"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8afe4b8a-b56e-5a1a-b143-c5a5ef6c426b",
+      "name": "Mark meeting cancelled",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages/{{ $('Apply button press').first().json.meetingId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { properties: $('Apply button press').first().json.meetingProperties } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "8baa6847-958c-5dcc-b03a-c60ce9b4d1b2",
+      "name": "Show cancelled",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/editMessageText",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Receive button press').first().json.chatId, message_id: $('Receive button press').first().json.messageId, text: $('Apply button press').first().json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "42b328be-9707-535d-b55f-112d1c64282d",
+      "name": "Claim confirm",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH inserted AS (INSERT INTO claims (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING 1) SELECT count(*)::int AS claimed FROM inserted",
+        "options": {
+          "queryReplacement": "={{ [$('Apply button press').first().json.claimKey] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      }
+    },
+    {
+      "id": "6da03eb5-4382-517f-9dbf-8ca9e8954fae",
+      "name": "Confirm claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.claimed === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "3ad11539-5394-5584-8b0a-0cb0d69e541b"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "82d8d699-87bf-581b-95f2-da860ebc9c7d",
+      "name": "Record run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO meeting_runs (execution_id, kind, notion_page_id, chat_id, claim_key, title) VALUES ($1, 'review', $2, $3, $4, $5) ON CONFLICT (execution_id) DO NOTHING",
+        "options": {
+          "queryReplacement": "={{ [$execution.id, $('Apply button press').first().json.meetingId, $('Receive button press').first().json.chatId, $('Apply button press').first().json.claimKey, ''] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      }
+    },
+    {
+      "id": "2864bf52-43e9-59dd-83ec-ae8b01ab66f0",
+      "name": "List tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        400
+      ],
+      "parameters": {
+        "jsCode": "return $('Apply button press').first().json.tasks.map((task) => ({ json: task }));"
+      }
+    },
+    {
+      "id": "c38d309e-5329-521a-87ae-e6080c82198b",
+      "name": "Find task by key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/data_sources/{{ $env.NOTION_TASKS_DS_ID }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { page_size: 1, filter: { property: \"Task key\", rich_text: { equals: $json.taskKey } } } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "718961f4-7615-5799-b29c-76d0a2360512",
+      "name": "Task exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.results.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "5c1a4368-ea5b-5f41-8797-817c5639ca88"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eea03f76-78da-51c1-9029-c1567b8ac55d",
+      "name": "Use existing task",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3600,
+        280
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "taskKey",
+              "value": "={{ $('List tasks').item.json.taskKey }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "id",
+              "value": "={{ $json.results[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "url",
+              "value": "={{ $json.results[0].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4a22a484-7b18-5e9c-9c67-68da547ad72d",
+      "name": "Create task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { parent: { type: \"data_source_id\", data_source_id: $env.NOTION_TASKS_DS_ID }, properties: $(\"List tasks\").item.json.properties } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "2494853e-1d28-5c6a-a36c-4ee4fcee438b",
+      "name": "Use created task",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3840,
+        520
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "taskKey",
+              "value": "={{ $('List tasks').item.json.taskKey }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2635b12b-5bc5-5a16-87f9-fee03612ae82",
+      "name": "Collect tasks",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4080,
+        400
+      ],
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "created",
+        "options": {}
+      }
+    },
+    {
+      "id": "ec2c80a4-6e07-5820-8690-ebf7446f25e8",
+      "name": "Finish review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4320,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/review/finish",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { meetingPage: $(\"Load meeting\").first().json, created: $json.created, directory: $(\"Parse people\").first().json.directory } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "53f136fa-cf3b-5ede-8e54-26e5b9be1227",
+      "name": "Mark meeting done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        400
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages/{{ $('Apply button press').first().json.meetingId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { properties: $json.meetingProperties } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "830cdbc9-9c68-599a-a9be-a5bacf01a6dc",
+      "name": "Show result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/editMessageText",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Receive button press').first().json.chatId, message_id: $('Receive button press').first().json.messageId, text: $(\"Finish review\").first().json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3bb14361-2e3c-579b-aa3c-25fba0c747a4",
+      "name": "List owner notices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        400
+      ],
+      "parameters": {
+        "jsCode": "return $(\"Finish review\").first().json.ownerNotifications.map((notice) => ({ json: notice }));"
+      }
+    },
+    {
+      "id": "f219c8e8-dfa8-57d8-bbac-eee15bb8e43a",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5280,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $json.chatId, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Receive button press": {
+      "main": [
+        [
+          {
+            "node": "Parse callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse callback": {
+      "main": [
+        [
+          {
+            "node": "Known button?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known button?": {
+      "main": [
+        [
+          {
+            "node": "Load meeting",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dismiss unknown button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load meeting": {
+      "main": [
+        [
+          {
+            "node": "Fetch people",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch people": {
+      "main": [
+        [
+          {
+            "node": "Parse people",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse people": {
+      "main": [
+        [
+          {
+            "node": "Apply button press",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply button press": {
+      "main": [
+        [
+          {
+            "node": "Answer button press",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer button press": {
+      "main": [
+        [
+          {
+            "node": "Route by outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by outcome": {
+      "main": [
+        [
+          {
+            "node": "Save draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claim cancel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claim confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save draft": {
+      "main": [
+        [
+          {
+            "node": "Update review message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim cancel": {
+      "main": [
+        [
+          {
+            "node": "Cancel claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel claimed?": {
+      "main": [
+        [
+          {
+            "node": "Mark meeting cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark meeting cancelled": {
+      "main": [
+        [
+          {
+            "node": "Show cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim confirm": {
+      "main": [
+        [
+          {
+            "node": "Confirm claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm claimed?": {
+      "main": [
+        [
+          {
+            "node": "Record run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record run": {
+      "main": [
+        [
+          {
+            "node": "List tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List tasks": {
+      "main": [
+        [
+          {
+            "node": "Find task by key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find task by key": {
+      "main": [
+        [
+          {
+            "node": "Task exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task exists?": {
+      "main": [
+        [
+          {
+            "node": "Use existing task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create task": {
+      "main": [
+        [
+          {
+            "node": "Use created task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use existing task": {
+      "main": [
+        [
+          {
+            "node": "Collect tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use created task": {
+      "main": [
+        [
+          {
+            "node": "Collect tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect tasks": {
+      "main": [
+        [
+          {
+            "node": "Finish review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish review": {
+      "main": [
+        [
+          {
+            "node": "Mark meeting done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark meeting done": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show result": {
+      "main": [
+        [
+          {
+            "node": "List owner notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List owner notices": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "errorWorkflow": "mttErrorHandler"
+  },
+  "pinData": {},
+  "tags": []
+}

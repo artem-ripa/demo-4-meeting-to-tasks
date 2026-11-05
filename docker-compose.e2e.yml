@@ -1,0 +1,28 @@
+# Overlay for scripts/dev/workflow-e2e.ts: points every external API at the local mock.
+services:
+  mock-apis:
+    image: node:26.13.0-alpine3.23
+    command: ['node', '/app/mock-apis.ts']
+    volumes:
+      - ./scripts/dev/mock-apis.ts:/app/mock-apis.ts:ro
+    ports:
+      - '127.0.0.1:14010:4010'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:4010/health']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    networks: [internal]
+
+  media-worker:
+    depends_on:
+      mock-apis:
+        condition: service_healthy
+    environment:
+      OPENAI_BASE_URL: http://mock-apis:4010/openai/v1
+
+  n8n:
+    environment:
+      NOTION_API_BASE: http://mock-apis:4010/notion
+      TELEGRAM_API_BASE: http://mock-apis:4010/telegram
+      N8N_WEBHOOK_URL: http://n8n:5678/

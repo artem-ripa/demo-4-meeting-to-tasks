@@ -15,6 +15,8 @@ CREATE TABLE claims (
 -- payload carries no input data from the run that failed.
 CREATE TABLE meeting_runs (
   execution_id   text PRIMARY KEY,
+  kind           text NOT NULL,
+  title          text,
   notion_page_id text,
   chat_id        text,
   claim_key      text,

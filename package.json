@@ -18,7 +18,11 @@
     "test:coverage": "vitest run && npm run test:coverage --workspace media-worker",
     "build": "npm run build --workspace media-worker",
     "notion:setup": "tsx --env-file=.env scripts/setup-notion.ts",
-    "notion:seed": "tsx --env-file=.env scripts/seed-people.ts"
+    "notion:seed": "tsx --env-file=.env scripts/seed-people.ts",
+    "n8n:bootstrap": "tsx --env-file=.env scripts/bootstrap-n8n.ts",
+    "test:workflows": "tsx scripts/dev/workflow-e2e.ts",
+    "sanitize": "tsx scripts/sanitize-workflows.ts",
+    "sanitize:check": "tsx scripts/sanitize-workflows.ts --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

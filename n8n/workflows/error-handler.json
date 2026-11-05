@@ -1,0 +1,417 @@
+{
+  "id": "mttErrorHandler",
+  "name": "error-handler",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bbec1ae1-d74c-5f7d-8831-24a24d4f519b",
+      "name": "Note: What the admin sees",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -240
+      ],
+      "parameters": {
+        "content": "## What the admin sees\nWorkflow, node, execution ID and a short redacted error. media-worker strips tokens, emails and long numbers, because n8n errors can echo a URL with the bot token inside.",
+        "width": 520,
+        "height": 170,
+        "color": 3
+      }
+    },
+    {
+      "id": "c9f8e673-df90-582f-bcf8-effe12203ec0",
+      "name": "Note: Recovery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -240
+      ],
+      "parameters": {
+        "content": "## Recovery\nReleasing the claim lets the user retry. A failed processing run marks the meeting Failed. A failed confirmation stays Pending review, so the same button works again and Task keys prevent duplicates.",
+        "width": 560,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "9473981e-61a0-528a-b7df-51ceec498c25",
+      "name": "Workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8d7dddfc-2f4a-5848-975d-dbcdcc5922a4",
+      "name": "Render alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/errors/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { workflowName: $json.workflow?.name, nodeName: $json.execution?.lastNodeExecuted, executionId: $json.execution?.id, errorMessage: $json.execution?.error?.message ?? $json.trigger?.error?.message } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "592a88d1-65d6-5ccd-b636-ca541629c3c5",
+      "name": "Alert admin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $env.TELEGRAM_ADMIN_CHAT_ID, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7cb53f46-f833-5c5d-990c-ed298028a77b",
+      "name": "Find run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT kind, notion_page_id, chat_id, claim_key, title FROM meeting_runs WHERE execution_id = $1",
+        "options": {
+          "queryReplacement": "={{ [$('Workflow failed').first().json.execution?.id ?? ''] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "f7a96e05-6837-5b80-a7e5-2bb5379a7c48",
+      "name": "Run known?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.chat_id !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "c2f80f50-d196-5588-8e21-62ed3746fe36"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dca3c0cd-2447-5003-a659-d59e0e05c5e1",
+      "name": "Release claim",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM claims WHERE key = $1",
+        "options": {
+          "queryReplacement": "={{ [$('Find run').first().json.claim_key] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e423d6da-dba1-5d49-bccd-ea2e156c707d",
+      "name": "Processing failed with a page?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Find run').first().json.kind === 'process' && !!$('Find run').first().json.notion_page_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "bd10a6b3-2e71-507c-9bb6-5085c85e6adf"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ac8c4c3c-c1d9-52ff-8e46-b07ff226cdc1",
+      "name": "Mark meeting failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -100
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/pages/{{ $('Find run').first().json.notion_page_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { properties: { Status: { select: { name: \"Failed\" } } } } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "eea08474-7e69-5463-949c-d9f9b976b83b",
+      "name": "Render user notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/messages/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { key: $('Find run').first().json.kind === \"process\" ? \"processingFailed\" : \"reviewFailed\", params: { title: $('Find run').first().json.title } } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "06a77d81-9846-51ce-88e3-4ec203a2abcf",
+      "name": "Tell the user",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Find run').first().json.chat_id, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Render alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render alert": {
+      "main": [
+        [
+          {
+            "node": "Alert admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert admin": {
+      "main": [
+        [
+          {
+            "node": "Find run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find run": {
+      "main": [
+        [
+          {
+            "node": "Run known?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run known?": {
+      "main": [
+        [
+          {
+            "node": "Release claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release claim": {
+      "main": [
+        [
+          {
+            "node": "Processing failed with a page?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing failed with a page?": {
+      "main": [
+        [
+          {
+            "node": "Mark meeting failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render user notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark meeting failed": {
+      "main": [
+        [
+          {
+            "node": "Render user notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render user notice": {
+      "main": [
+        [
+          {
+            "node": "Tell the user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": []
+}

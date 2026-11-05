@@ -1,0 +1,456 @@
+{
+  "id": "mttDailyReminders",
+  "name": "daily-reminders",
+  "active": false,
+  "nodes": [
+    {
+      "id": "9b71b04e-5624-5de0-b061-edaec162afda",
+      "name": "Note: No spam",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -240
+      ],
+      "parameters": {
+        "content": "## No spam\nA claim per calendar day means a re-run cannot send anything twice, so a task gets at most one reminder a day. A failed message to one person does not block the others.",
+        "width": 520,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "73269b2d-dfa7-5ced-99b0-3efd87fd881e",
+      "name": "Every day at 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9cb2234b-1545-5cbc-b276-247c84518879",
+      "name": "Run on demand",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "f8c08824-2ba6-5dea-b340-9c62177aa868",
+      "name": "Claim today",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH inserted AS (INSERT INTO claims (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING 1) SELECT count(*)::int AS claimed FROM inserted",
+        "options": {
+          "queryReplacement": "={{ ['reminders:' + $now.toFormat('yyyy-MM-dd')] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CRED_POSTGRES",
+          "name": "Automation Postgres"
+        }
+      }
+    },
+    {
+      "id": "c9eab92f-0216-59e7-be42-063e5747475b",
+      "name": "First run today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.claimed === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "3ec03275-eb3b-5de3-86ed-98b9b1f93a78"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4cc67be5-e635-5d9c-b885-359872143b4b",
+      "name": "Fetch people",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/data_sources/{{ $env.NOTION_PEOPLE_DS_ID }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { page_size: 100 } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "310b599b-291a-504c-b3d1-5c7ceebee904",
+      "name": "Parse people",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/people/parse",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { results: $json.results } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "2b91893b-0bdf-5a9d-8dd2-c9a1776a779f",
+      "name": "Fetch due tasks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTION_API_BASE }}/v1/data_sources/{{ $env.NOTION_TASKS_DS_ID }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { page_size: 100, filter: { and: [ { property: \"Due date\", date: { on_or_before: $now.plus({ days: 1 }).toFormat(\"yyyy-MM-dd\") } }, { property: \"Status\", select: { does_not_equal: \"Done\" } } ] } } }}"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "CRED_NOTION",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "24fca6b1-22b7-548b-a824-8335f6fda87c",
+      "name": "Render reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/reminders/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { tasks: $json.results, directory: $(\"Parse people\").first().json.directory, today: $now.toFormat(\"yyyy-MM-dd\") } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "35d7979b-0e78-5acf-bfab-25e235b2f27b",
+      "name": "List personal reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "return $input.first().json.personal.map((reminder) => ({ json: reminder }));"
+      }
+    },
+    {
+      "id": "728ba2fc-f106-5d86-ad3b-2a137cf59fdf",
+      "name": "Send reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $json.chatId, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b0d1c94e-3efa-5572-bfb8-7b7eda002735",
+      "name": "Anything for the digest?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.digest !== null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "a71f6db1-45a5-5647-9b4b-7abdd9b9892f"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "337675e5-6fd5-5d10-9274-4c3eea305a99",
+      "name": "Send digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $env.TELEGRAM_MANAGER_CHAT_ID, text: $json.digest } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run on demand": {
+      "main": [
+        [
+          {
+            "node": "Claim today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day at 09:00": {
+      "main": [
+        [
+          {
+            "node": "Claim today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim today": {
+      "main": [
+        [
+          {
+            "node": "First run today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First run today?": {
+      "main": [
+        [
+          {
+            "node": "Fetch people",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch people": {
+      "main": [
+        [
+          {
+            "node": "Parse people",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse people": {
+      "main": [
+        [
+          {
+            "node": "Fetch due tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch due tasks": {
+      "main": [
+        [
+          {
+            "node": "Render reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render reminders": {
+      "main": [
+        [
+          {
+            "node": "List personal reminders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Anything for the digest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List personal reminders": {
+      "main": [
+        [
+          {
+            "node": "Send reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything for the digest?": {
+      "main": [
+        [
+          {
+            "node": "Send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "errorWorkflow": "mttErrorHandler"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,171 @@
+{
+  "id": "mttIntakeDrive",
+  "name": "intake-drive",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5867a7ef-260b-558c-8fab-bf6741b8c10d",
+      "name": "Note: Long recordings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "## Long recordings\nFor Zoom and Meet recordings above the 20 MB Telegram limit. Polls the folder every minute. Requires Google OAuth set up in the n8n UI, so bootstrap leaves it unpublished unless ENABLE_DRIVE_INTAKE=true.",
+        "width": 520,
+        "height": 170,
+        "color": 7
+      }
+    },
+    {
+      "id": "dbb8eee4-fa3b-530c-bb21-28582f34d1ac",
+      "name": "New file in folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "={{ $env.DRIVE_FOLDER_ID }}",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CRED_GOOGLE_DRIVE",
+          "name": "Google Drive"
+        }
+      }
+    },
+    {
+      "id": "15b42fa1-0722-55ce-8864-f3ddf44868db",
+      "name": "Download recording",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "file"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CRED_GOOGLE_DRIVE",
+          "name": "Google Drive"
+        }
+      }
+    },
+    {
+      "id": "1ff45a9a-959e-5723-9257-39d132af9c24",
+      "name": "Build envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: {\n    source: 'drive',\n    fileName: $('New file in folder').first().json.name,\n    mimeType: $('New file in folder').first().json.mimeType,\n    meetingDate: $('New file in folder').first().json.createdTime,\n    title: $('New file in folder').first().json.name,\n    submittedBy: 'Google Drive',\n    replyChatId: $env.TELEGRAM_ADMIN_CHAT_ID,\n  }, binary: $input.first().binary }];"
+      }
+    },
+    {
+      "id": "e60871b8-99de-5093-a06b-921591731b41",
+      "name": "Run process-meeting",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "mttProcessMeeting",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New file in folder": {
+      "main": [
+        [
+          {
+            "node": "Download recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download recording": {
+      "main": [
+        [
+          {
+            "node": "Build envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build envelope": {
+      "main": [
+        [
+          {
+            "node": "Run process-meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "errorWorkflow": "mttErrorHandler"
+  },
+  "pinData": {},
+  "tags": []
+}

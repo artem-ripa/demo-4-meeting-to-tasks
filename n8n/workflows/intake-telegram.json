@@ -1,0 +1,654 @@
+{
+  "id": "mttIntakeTelegram",
+  "name": "intake-telegram",
+  "active": false,
+  "nodes": [
+    {
+      "id": "2c588fab-57fc-59be-84e4-129d24c7cdd1",
+      "name": "Note: One bot, one webhook",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "## One bot, one webhook\nTelegram keeps a single webhook per bot, so this is the only Telegram Trigger. Button presses are handed to review-callback from here.",
+        "width": 460,
+        "height": 170,
+        "color": 7
+      }
+    },
+    {
+      "id": "99065a13-aef8-5602-a989-cfee8b66f59c",
+      "name": "Note: Whitelist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -240
+      ],
+      "parameters": {
+        "content": "## Whitelist\nmedia-worker drops updates from chats outside TELEGRAM_ALLOWED_CHAT_IDS and logs a hash of the sender. \"ignored\" has no output below, so those updates end here.",
+        "width": 460,
+        "height": 170,
+        "color": 3
+      }
+    },
+    {
+      "id": "95955789-36e5-5691-b015-ad0a30185bef",
+      "name": "Telegram update",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "CRED_TELEGRAM",
+          "name": "Telegram bot"
+        }
+      },
+      "webhookId": "telegram-intake"
+    },
+    {
+      "id": "9e15cf06-f329-5b64-8595-89c45f42b628",
+      "name": "Classify update",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/telegram/update",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { update: $json, allowedChatIds: $env.TELEGRAM_ALLOWED_CHAT_IDS } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "d476c81a-22f2-5897-a8a5-ecbd5cdb434a",
+      "name": "Route update",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "08993a22-e6dd-5b5a-a51b-ecfda2f681d3",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "callback",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "callback"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "93236d4b-8c69-5fc9-9378-6b4cf66a7e3b",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "file",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "file"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "49511c0b-d959-50df-a60a-1099e8602d7e",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "782b4edf-5cd2-5f9a-8bad-1c4bf3cf44db",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "tooLarge",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "tooLarge"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "9cd1f322-9de4-5cbd-a1f9-1faacb4fc582",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "unsupported",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unsupported"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      }
+    },
+    {
+      "id": "5293f80c-ecc4-5155-bd6f-bc82bf43afb7",
+      "name": "Run review-callback",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -160
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "mttReviewCallback",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "446c94a6-e07f-5c04-b79e-ac50dfb30796",
+      "name": "Render processing notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/messages/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { key: \"processing\", params: { title: $json.envelope.title } } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "ed36973a-a354-5efc-a8e1-9dca344f4840",
+      "name": "Acknowledge recording",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Classify update').first().json.chatId, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "ecb321fe-ae69-59fc-9d56-0d3e5e8822d4",
+      "name": "Get file path",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getFile",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { file_id: $('Classify update').first().json.fileId } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "2bcf5dbd-2feb-51ee-a4b9-60c23596a4a6",
+      "name": "Download recording",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/file/bot{{ $env.TELEGRAM_BOT_TOKEN }}/{{ $json.result.file_path }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "34c3c159-3c7e-5c63-8c81-41f662b2d740",
+      "name": "Attach envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        40
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $('Classify update').first().json.envelope, binary: $input.first().binary }];"
+      }
+    },
+    {
+      "id": "947fb57d-7381-5cba-a747-cac8513dde9a",
+      "name": "Run process-meeting",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        40
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "mttProcessMeeting",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "0f394013-6f98-5a92-b961-b01bf78d57cd",
+      "name": "Render help",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/messages/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { key: \"help\", params: {} } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "abbc4d6f-14e1-5850-8dc3-90c2e3e7ccaf",
+      "name": "Render too-large notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/messages/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { key: \"tooLarge\", params: {} } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "7941103e-1fb2-5c75-ab70-47d9465b5445",
+      "name": "Render unsupported notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        560
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WORKER_BASE_URL }}/v1/messages/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { key: \"unsupported\", params: {} } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_WORKER_API_KEY",
+          "name": "media-worker API key"
+        }
+      }
+    },
+    {
+      "id": "99969d3e-5a5e-530d-bb0b-b21e5baf4650",
+      "name": "Send reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TELEGRAM_API_BASE }}/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $('Classify update').first().json.chatId, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram update": {
+      "main": [
+        [
+          {
+            "node": "Classify update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify update": {
+      "main": [
+        [
+          {
+            "node": "Route update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route update": {
+      "main": [
+        [
+          {
+            "node": "Run review-callback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render processing notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render help",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render too-large notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render unsupported notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render processing notice": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge recording": {
+      "main": [
+        [
+          {
+            "node": "Get file path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file path": {
+      "main": [
+        [
+          {
+            "node": "Download recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download recording": {
+      "main": [
+        [
+          {
+            "node": "Attach envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach envelope": {
+      "main": [
+        [
+          {
+            "node": "Run process-meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render help": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render too-large notice": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render unsupported notice": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "errorWorkflow": "mttErrorHandler"
+  },
+  "pinData": {},
+  "tags": []
+}

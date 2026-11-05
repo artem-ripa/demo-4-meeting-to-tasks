@@ -1,0 +1,220 @@
+{
+  "id": "mttIntakeWebhook",
+  "name": "intake-webhook",
+  "active": false,
+  "nodes": [
+    {
+      "id": "8cb7dcc7-688b-52cf-b151-25baa297acea",
+      "name": "Note: Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "## Contract\nPOST multipart/form-data with header X-Intake-Token. Fields: file (required), title, meetingDate, submittedBy. Answers 202 right away; the review arrives in the admin Telegram chat.",
+        "width": 520,
+        "height": 170,
+        "color": 7
+      }
+    },
+    {
+      "id": "de82ac10-9f5b-53ab-8f69-e4e280e33584",
+      "name": "Upload received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meetings",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CRED_INTAKE_WEBHOOK",
+          "name": "Intake webhook token"
+        }
+      },
+      "webhookId": "meeting-intake"
+    },
+    {
+      "id": "153efb73-dda7-58b4-af48-a94c5d67ee81",
+      "name": "Has file?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $binary.file !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "414d56e8-83fe-534f-8fdb-256149f8bf24"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "73824758-9753-5e94-8b71-08eb85cb7732",
+      "name": "Reject missing file",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"error\":\"Expected a multipart field named file\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "be9ed403-0a86-516d-abd1-b13ee67a259c",
+      "name": "Accept upload",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\":\"accepted\"}",
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "fd3420d4-ca44-5d46-bdb6-77929b639923",
+      "name": "Build envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: {\n    source: 'webhook',\n    fileName: $input.first().binary.file.fileName ?? 'upload',\n    mimeType: $input.first().binary.file.mimeType,\n    meetingDate: $('Upload received').first().json.body.meetingDate || new Date().toISOString(),\n    title: $('Upload received').first().json.body.title || $input.first().binary.file.fileName || 'Untitled meeting',\n    submittedBy: $('Upload received').first().json.body.submittedBy || 'webhook',\n    replyChatId: $env.TELEGRAM_ADMIN_CHAT_ID,\n  }, binary: $input.first().binary }];"
+      }
+    },
+    {
+      "id": "e4424289-b85e-5791-8116-3dc55ac7fa1d",
+      "name": "Run process-meeting",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "mttProcessMeeting",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Upload received": {
+      "main": [
+        [
+          {
+            "node": "Has file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has file?": {
+      "main": [
+        [
+          {
+            "node": "Accept upload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject missing file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept upload": {
+      "main": [
+        [
+          {
+            "node": "Build envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build envelope": {
+      "main": [
+        [
+          {
+            "node": "Run process-meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Kyiv",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "errorWorkflow": "mttErrorHandler"
+  },
+  "pinData": {},
+  "tags": []
+}
