@@ -1,0 +1,133 @@
+{
+  "id": "18-en-long-mixed",
+  "title": "Quarterly product review",
+  "date": "2026-11-05",
+  "language": "en",
+  "categories": [
+    "explicit",
+    "not-a-task",
+    "relative-date"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.4,
+      "speaker": "olena",
+      "text": "Thanks for joining the quarterly product review."
+    },
+    {
+      "start": 4.0,
+      "end": 8.4,
+      "speaker": "olena",
+      "text": "Overall adoption grew, and support tickets are slightly down."
+    },
+    {
+      "start": 9.0,
+      "end": 12.9,
+      "speaker": "mark",
+      "text": "Sales had a good month, two new accounts in logistics."
+    },
+    {
+      "start": 13.5,
+      "end": 18.1,
+      "speaker": "sofia",
+      "text": "Quality is stable, although mobile still has more bugs than web."
+    },
+    {
+      "start": 18.7,
+      "end": 23.0,
+      "speaker": "iryna",
+      "text": "People like the new dashboard, but the filters confuse them."
+    },
+    {
+      "start": 23.6,
+      "end": 28.5,
+      "speaker": "olena",
+      "text": "We decided the mobile app stays on the current release until January."
+    },
+    {
+      "start": 29.1,
+      "end": 34.0,
+      "speaker": "olena",
+      "text": "Iryna, please redesign the dashboard filters by the end of next week."
+    },
+    {
+      "start": 34.6,
+      "end": 36.6,
+      "speaker": "iryna",
+      "text": "Sure."
+    },
+    {
+      "start": 37.2,
+      "end": 41.6,
+      "speaker": "taras",
+      "text": "Should we also move to the new hosting provider at some point?"
+    },
+    {
+      "start": 42.2,
+      "end": 46.3,
+      "speaker": "olena",
+      "text": "Maybe, it is an open question, nobody has the numbers yet."
+    },
+    {
+      "start": 46.9,
+      "end": 52.0,
+      "speaker": "olena",
+      "text": "Taras, please compare hosting costs by next Thursday so we have numbers."
+    },
+    {
+      "start": 52.6,
+      "end": 54.6,
+      "speaker": "taras",
+      "text": "Okay, next Thursday."
+    },
+    {
+      "start": 55.2,
+      "end": 60.6,
+      "speaker": "mark",
+      "text": "I am worried that the logistics clients will ask for an API we do not have."
+    },
+    {
+      "start": 61.2,
+      "end": 66.1,
+      "speaker": "olena",
+      "text": "That is a real risk. Mark, collect their API requirements by Monday."
+    },
+    {
+      "start": 66.7,
+      "end": 68.7,
+      "speaker": "mark",
+      "text": "Got it."
+    },
+    {
+      "start": 69.3,
+      "end": 73.2,
+      "speaker": "sofia",
+      "text": "It would be nice to have more device coverage some day."
+    },
+    {
+      "start": 73.8,
+      "end": 75.8,
+      "speaker": "olena",
+      "text": "True, but not this quarter."
+    },
+    {
+      "start": 76.4,
+      "end": 82.0,
+      "speaker": "olena",
+      "text": "Sofia, the one thing I do need is a list of the top ten mobile bugs by Tuesday."
+    },
+    {
+      "start": 82.6,
+      "end": 84.6,
+      "speaker": "sofia",
+      "text": "Yes, you will have it."
+    },
+    {
+      "start": 85.2,
+      "end": 87.2,
+      "speaker": "olena",
+      "text": "Thanks everyone."
+    }
+  ]
+}

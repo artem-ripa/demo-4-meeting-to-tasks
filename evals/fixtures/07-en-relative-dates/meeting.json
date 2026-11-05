@@ -1,0 +1,47 @@
+{
+  "id": "07-en-relative-dates",
+  "title": "Launch checklist",
+  "date": "2026-11-06",
+  "language": "en",
+  "categories": [
+    "relative-date"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.8,
+      "speaker": "olena",
+      "text": "A few dates to pin down for the launch."
+    },
+    {
+      "start": 3.4,
+      "end": 7.2,
+      "speaker": "olena",
+      "text": "Taras, please fix the login redirect by EOD tomorrow."
+    },
+    {
+      "start": 7.8,
+      "end": 10.7,
+      "speaker": "olena",
+      "text": "Sofia, finish the smoke tests by Monday."
+    },
+    {
+      "start": 11.3,
+      "end": 15.3,
+      "speaker": "olena",
+      "text": "Mark, prepare the customer announcement by next Tuesday."
+    },
+    {
+      "start": 15.9,
+      "end": 20.1,
+      "speaker": "olena",
+      "text": "Iryna, the new landing page needs to be ready in two weeks."
+    },
+    {
+      "start": 20.7,
+      "end": 23.1,
+      "speaker": "iryna",
+      "text": "Understood, two weeks from today."
+    }
+  ]
+}

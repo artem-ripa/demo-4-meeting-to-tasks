@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "title": "Підготувати звіт про продажі",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-13"
+    },
+    {
+      "title": "Закінчити брендбук",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-30"
+    },
+    {
+      "title": "Перевірити форму реєстрації",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-18"
+    },
+    {
+      "title": "Налаштувати логування",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-16"
+    }
+  ]
+}

@@ -41,8 +41,6 @@ services:
       LLM_CONTEXT_CHAR_LIMIT: ${LLM_CONTEXT_CHAR_LIMIT:-400000}
       MEETING_TIMEZONE: ${MEETING_TIMEZONE:-Europe/Kyiv}
       BOT_LANGUAGE: ${BOT_LANGUAGE:-uk}
-    tmpfs:
-      - /tmp/media-worker:mode=1777
     # No "ports" on purpose: reachable only from n8n over the internal network.
     expose:
       - '3000'

@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "title": "Оновити сертифікати на сервері",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Зробити резервну копію бази",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-09"
+    },
+    {
+      "title": "Написати інструкцію з відновлення",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-11"
+    }
+  ]
+}

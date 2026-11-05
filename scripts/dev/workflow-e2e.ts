@@ -352,6 +352,18 @@ async function testTelegramIntake() {
   check('cancel marks the meeting and creates no tasks', tasks(await getState()).length === 2);
 }
 
+async function testLargeUpload() {
+  console.log('\nLarge recording');
+  const audio = makeAudio(700);
+  check('the test file exceeds the Telegram limit', audio.length > 50 * 1024 * 1024, audio.length);
+  const accepted = await upload(audio, WEBHOOK_TOKEN, 'Велика нарада');
+  check('accepts a large upload', accepted.status === 202, accepted.status);
+  await waitFor('large recording review', async () =>
+    reviewFor(await getState(), 'Велика нарада') ? true : undefined,
+  );
+  check('a large recording reaches review through n8n', true);
+}
+
 async function testFailures() {
   console.log('\nFailure handling');
   await control('clear-telegram');
@@ -527,6 +539,7 @@ async function main() {
     await testHappyPath();
     await testReview();
     await testTelegramIntake();
+    await testLargeUpload();
     await testFailures();
     await testReminders();
     console.log(`\nAll ${results.length} checks passed.`);

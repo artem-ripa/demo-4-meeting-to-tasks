@@ -1,0 +1,41 @@
+{
+  "id": "04-en-no-tasks",
+  "title": "Pricing brainstorm",
+  "date": "2026-11-05",
+  "language": "en",
+  "categories": [
+    "not-a-task"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.2,
+      "speaker": "mark",
+      "text": "I keep wondering whether annual billing would reduce churn."
+    },
+    {
+      "start": 4.8,
+      "end": 9.7,
+      "speaker": "olena",
+      "text": "Maybe. Some companies have seen that, but it depends on the segment."
+    },
+    {
+      "start": 10.3,
+      "end": 14.3,
+      "speaker": "sofia",
+      "text": "It would be nice to have a cheaper starter plan one day."
+    },
+    {
+      "start": 14.9,
+      "end": 19.4,
+      "speaker": "mark",
+      "text": "Yeah, that would be cool, although who knows if it makes money."
+    },
+    {
+      "start": 20.0,
+      "end": 25.4,
+      "speaker": "olena",
+      "text": "Interesting thoughts. Nothing to decide today, just good to talk it through."
+    }
+  ]
+}

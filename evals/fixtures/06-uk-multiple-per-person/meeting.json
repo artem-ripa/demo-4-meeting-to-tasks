@@ -1,0 +1,54 @@
+{
+  "id": "06-uk-multiple-per-person",
+  "title": "Підготовка до аудиту",
+  "date": "2026-11-05",
+  "language": "uk",
+  "categories": [
+    "multiple-per-person",
+    "relative-date"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.8,
+      "speaker": "olena",
+      "text": "На Тарасі сьогодні багато всього, давайте пройдемося."
+    },
+    {
+      "start": 4.4,
+      "end": 8.5,
+      "speaker": "olena",
+      "text": "Тарасе, по-перше, онови сертифікати на сервері до завтра."
+    },
+    {
+      "start": 9.1,
+      "end": 11.1,
+      "speaker": "taras",
+      "text": "Так, зроблю."
+    },
+    {
+      "start": 11.7,
+      "end": 15.2,
+      "speaker": "olena",
+      "text": "По-друге, зроби резервну копію бази до понеділка."
+    },
+    {
+      "start": 15.8,
+      "end": 17.8,
+      "speaker": "taras",
+      "text": "Записав."
+    },
+    {
+      "start": 18.4,
+      "end": 22.5,
+      "speaker": "olena",
+      "text": "І ще напиши інструкцію з відновлення до наступної середи."
+    },
+    {
+      "start": 23.1,
+      "end": 25.1,
+      "speaker": "taras",
+      "text": "Добре, це теж на мені."
+    }
+  ]
+}

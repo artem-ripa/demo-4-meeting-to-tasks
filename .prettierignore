@@ -4,4 +4,6 @@ node_modules
 package-lock.json
 n8n/workflows
 evals/results
+evals/fixtures
+evals/judge.v1.md
 media-worker/prompts

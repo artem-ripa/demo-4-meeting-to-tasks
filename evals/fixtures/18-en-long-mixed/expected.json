@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "title": "Redesign the dashboard filters",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-13"
+    },
+    {
+      "title": "Compare hosting costs",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-12"
+    },
+    {
+      "title": "Collect API requirements from logistics clients",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-09"
+    },
+    {
+      "title": "List the top ten mobile bugs",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-10"
+    }
+  ]
+}

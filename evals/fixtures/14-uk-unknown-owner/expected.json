@@ -1,0 +1,15 @@
+{
+  "tasks": [
+    {
+      "title": "Надіслати акти звірки",
+      "owner": null,
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Виставити рахунок клієнту",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-10"
+    }
+  ],
+  "note": "Petro is not a known participant, so the owner must stay empty."
+}

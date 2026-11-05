@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "title": "Оновити документацію API",
+      "owner": null,
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Оновити іконки в застосунку",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-11"
+    }
+  ]
+}

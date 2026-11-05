@@ -1,0 +1,10 @@
+{
+  "tasks": [
+    {
+      "title": "Prepare the webinar slides",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-10"
+    }
+  ],
+  "note": "The owner changed, and the flyer task was withdrawn."
+}

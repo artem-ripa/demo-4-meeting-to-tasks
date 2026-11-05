@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "title": "Send the renewal quote to the client",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Write the test plan for the export feature",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-11"
+    },
+    {
+      "title": "Update the onboarding mockups",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-13"
+    }
+  ]
+}

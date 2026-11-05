@@ -1,0 +1,60 @@
+{
+  "id": "02-en-explicit",
+  "title": "Client renewals sync",
+  "date": "2026-11-05",
+  "language": "en",
+  "categories": [
+    "explicit",
+    "relative-date"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.2,
+      "speaker": "olena",
+      "text": "Let's go through the renewals for the Harbor Foods account."
+    },
+    {
+      "start": 4.8,
+      "end": 8.9,
+      "speaker": "mark",
+      "text": "They asked for an updated quote before they sign anything."
+    },
+    {
+      "start": 9.5,
+      "end": 13.9,
+      "speaker": "olena",
+      "text": "Mark, please send the renewal quote to the client by tomorrow."
+    },
+    {
+      "start": 14.5,
+      "end": 16.5,
+      "speaker": "mark",
+      "text": "Sure, will do."
+    },
+    {
+      "start": 17.1,
+      "end": 22.5,
+      "speaker": "olena",
+      "text": "Sofia, can you write the test plan for the export feature by next Wednesday?"
+    },
+    {
+      "start": 23.1,
+      "end": 25.1,
+      "speaker": "sofia",
+      "text": "Yes, no problem."
+    },
+    {
+      "start": 25.7,
+      "end": 30.6,
+      "speaker": "olena",
+      "text": "And Iryna will update the onboarding mockups by the end of next week."
+    },
+    {
+      "start": 31.2,
+      "end": 33.2,
+      "speaker": "iryna",
+      "text": "Works for me."
+    }
+  ]
+}

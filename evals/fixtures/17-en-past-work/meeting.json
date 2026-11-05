@@ -1,0 +1,42 @@
+{
+  "id": "17-en-past-work",
+  "title": "Weekly status",
+  "date": "2026-11-05",
+  "language": "en",
+  "categories": [
+    "past-work",
+    "implicit"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.3,
+      "speaker": "taras",
+      "text": "Last week I finished the database upgrade, and it went fine."
+    },
+    {
+      "start": 4.9,
+      "end": 9.6,
+      "speaker": "sofia",
+      "text": "I already closed all the bugs from the previous release yesterday."
+    },
+    {
+      "start": 10.2,
+      "end": 14.8,
+      "speaker": "mark",
+      "text": "The Lakeside contract got signed on Monday, so that is done too."
+    },
+    {
+      "start": 15.4,
+      "end": 22.5,
+      "speaker": "olena",
+      "text": "Great. Mark, the only open thing is that Lakeside still needs an invoice, send it by Monday please."
+    },
+    {
+      "start": 23.1,
+      "end": 25.1,
+      "speaker": "mark",
+      "text": "Will do."
+    }
+  ]
+}

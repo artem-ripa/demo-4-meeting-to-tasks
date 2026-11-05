@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "title": "Оновити дорожню карту",
+      "owner": "Olena Hrytsak",
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Зібрати фідбек по новому екрану",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-09"
+    },
+    {
+      "title": "Перевірити сумісність із Safari",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-10"
+    }
+  ]
+}

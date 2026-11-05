@@ -1,0 +1,42 @@
+{
+  "id": "10-code-switching",
+  "title": "Staging sync",
+  "date": "2026-11-05",
+  "language": "uk",
+  "categories": [
+    "mixed-language",
+    "relative-date"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.1,
+      "speaker": "olena",
+      "text": "Окей, team, швидко по staging."
+    },
+    {
+      "start": 2.7,
+      "end": 6.8,
+      "speaker": "olena",
+      "text": "Софія, зроби smoke test на staging до next Monday, please."
+    },
+    {
+      "start": 7.4,
+      "end": 9.4,
+      "speaker": "sofia",
+      "text": "Ок, no problem, зроблю."
+    },
+    {
+      "start": 10.0,
+      "end": 14.4,
+      "speaker": "olena",
+      "text": "Taras, deploy pipeline знову падає, полагодь його до п’ятниці."
+    },
+    {
+      "start": 15.0,
+      "end": 17.0,
+      "speaker": "taras",
+      "text": "Yes, я вже дивлюсь на це."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "title": "Виправити баг з оплатою",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-06"
+    },
+    {
+      "title": "Написати клієнту про баг з оплатою",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-05"
+    }
+  ]
+}

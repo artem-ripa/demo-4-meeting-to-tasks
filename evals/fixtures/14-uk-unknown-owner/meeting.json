@@ -1,0 +1,35 @@
+{
+  "id": "14-uk-unknown-owner",
+  "title": "Фінанси",
+  "date": "2026-11-05",
+  "language": "uk",
+  "categories": [
+    "unknown-owner"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.7,
+      "speaker": "olena",
+      "text": "Петро з бухгалтерії надішле акти звірки до п'ятниці."
+    },
+    {
+      "start": 4.3,
+      "end": 6.3,
+      "speaker": "mark",
+      "text": "Добре, я їх очікую."
+    },
+    {
+      "start": 6.9,
+      "end": 11.3,
+      "speaker": "olena",
+      "text": "Марку, а ти після цього виставиш рахунок клієнту до вівторка."
+    },
+    {
+      "start": 11.9,
+      "end": 13.9,
+      "speaker": "mark",
+      "text": "Так, виставлю."
+    }
+  ]
+}

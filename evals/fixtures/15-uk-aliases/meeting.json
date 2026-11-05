@@ -1,0 +1,47 @@
+{
+  "id": "15-uk-aliases",
+  "title": "Дизайн і QA",
+  "date": "2026-11-05",
+  "language": "uk",
+  "categories": [
+    "aliases"
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.9,
+      "speaker": "taras",
+      "text": "Лєно, ти обіцяла оновити дорожню карту, глянь до завтра, будь ласка."
+    },
+    {
+      "start": 5.5,
+      "end": 7.5,
+      "speaker": "olena",
+      "text": "Так, оновлю."
+    },
+    {
+      "start": 8.1,
+      "end": 12.6,
+      "speaker": "olena",
+      "text": "Іро, а тобі треба зібрати фідбек по новому екрану до понеділка."
+    },
+    {
+      "start": 13.2,
+      "end": 15.2,
+      "speaker": "iryna",
+      "text": "Добре, зберу."
+    },
+    {
+      "start": 15.8,
+      "end": 20.1,
+      "speaker": "olena",
+      "text": "Соня, перевір, будь ласка, сумісність із Safari до вівторка."
+    },
+    {
+      "start": 20.7,
+      "end": 22.7,
+      "speaker": "sofia",
+      "text": "Гаразд."
+    }
+  ]
+}

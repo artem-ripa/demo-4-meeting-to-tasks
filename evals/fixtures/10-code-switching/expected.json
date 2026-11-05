@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "title": "Зробити smoke test на staging",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-09"
+    },
+    {
+      "title": "Полагодити deploy pipeline",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-06"
+    }
+  ]
+}

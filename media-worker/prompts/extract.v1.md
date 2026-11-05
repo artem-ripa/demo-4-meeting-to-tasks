@@ -18,7 +18,7 @@ Write all text in the main language of the transcript. If speakers mix languages
 
 - `title`: short imperative phrase, starting with a verb.
 - `description`: one or two sentences of context needed to do the work.
-- `owner`: copy the name exactly as listed under "Known participants" when the transcript makes clear who owns the item, matching spoken forms through the listed aliases. Use null when no owner is clear. Never guess, and never return a name that is not listed; if the owner is somebody who is not listed, use null.
+- `owner`: copy the name exactly as listed under "Known participants" when the transcript makes clear who owns the item, matching spoken forms through the listed aliases. Use null when no owner is clear. Never guess, and never return a name that is not listed; if the owner is somebody who is not listed, use null. The transcript has no speaker labels, so "I will do it" names nobody on its own: attribute it only when the surrounding lines show who is speaking, such as a reply to someone just addressed by name.
 - `ownerConfidence`: your confidence in `owner` from 0 to 1. Use 0 when `owner` is null. Use a value below 0.6 when the speaker is inferred rather than clear.
 - `dueDate`: the deadline as YYYY-MM-DD, or null when no deadline was stated. Do not invent deadlines. Resolve relative dates ("by Friday", "next week", "by EOD tomorrow", "до п'ятниці", "наступного тижня") from the meeting date, using the calendar in the user message. "Next week" with no day means the Friday of that week.
 - `priority`: `high` when participants called it urgent or blocking, `low` when explicitly optional or "when you have time", otherwise `medium`.

@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "title": "Fix the login redirect",
+      "owner": "Taras Melnychuk",
+      "dueDate": "2026-11-07"
+    },
+    {
+      "title": "Finish the smoke tests",
+      "owner": "Sofia Lane",
+      "dueDate": "2026-11-09"
+    },
+    {
+      "title": "Prepare the customer announcement",
+      "owner": "Mark Dolan",
+      "dueDate": "2026-11-10"
+    },
+    {
+      "title": "Get the new landing page ready",
+      "owner": "Iryna Sydorenko",
+      "dueDate": "2026-11-20"
+    }
+  ]
+}
