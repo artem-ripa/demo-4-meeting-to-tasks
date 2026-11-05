@@ -46,14 +46,17 @@ export const REVIEW_REASONS = [
 
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
 
-export interface ActionItem extends LlmActionItem {
-  needsReview: boolean;
-  reviewReasons: ReviewReason[];
-}
+export const actionItemSchema = llmActionItemSchema.extend({
+  needsReview: z.boolean(),
+  reviewReasons: z.array(z.enum(REVIEW_REASONS)),
+});
 
-export interface Extraction extends Omit<LlmExtraction, 'actionItems'> {
-  actionItems: ActionItem[];
-}
+export const extractionSchema = llmExtractionSchema.extend({
+  actionItems: z.array(actionItemSchema),
+});
+
+export type ActionItem = z.infer<typeof actionItemSchema>;
+export type Extraction = z.infer<typeof extractionSchema>;
 
 export const participantSchema = z.object({
   name: z.string().min(1),

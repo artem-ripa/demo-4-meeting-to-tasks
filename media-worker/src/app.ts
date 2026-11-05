@@ -5,7 +5,9 @@ import { loggerOptions } from './lib/logger.js';
 import { registerExtractRoutes } from './routes/extract.js';
 import { registerHealthRoutes, type HealthDeps } from './routes/health.js';
 import { registerTranscribeRoutes } from './routes/transcribe.js';
+import { registerWorkflowRoutes } from './routes/workflow.js';
 import type { ExtractionService } from './services/extraction.js';
+import { createTranslator, type Language } from './services/messages.js';
 import type { TranscriptionService } from './services/transcription.js';
 
 export interface AppOptions {
@@ -13,6 +15,7 @@ export interface AppOptions {
   logLevel: string;
   maxUploadBytes: number;
   tmpDir: string;
+  language?: Language;
 }
 
 export interface AppDeps extends HealthDeps {
@@ -97,5 +100,6 @@ export function buildApp(options: AppOptions, deps: AppDeps): FastifyInstance {
     maxUploadBytes: options.maxUploadBytes,
   });
   registerExtractRoutes(app, { extraction: deps.extraction });
+  registerWorkflowRoutes(app, { translate: createTranslator(options.language ?? 'uk') });
   return app;
 }

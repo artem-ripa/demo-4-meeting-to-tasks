@@ -64,6 +64,7 @@ async function main(): Promise<void> {
       logLevel: env.LOG_LEVEL,
       maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
       tmpDir: env.TMP_DIR,
+      language: env.BOT_LANGUAGE,
     },
     {
       isFfmpegAvailable,
