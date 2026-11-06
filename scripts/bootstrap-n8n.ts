@@ -50,5 +50,7 @@ runScript(async () => {
 
   console.log('Restarting n8n so that triggers and webhooks register...');
   compose(['restart', 'n8n']);
-  console.log('Done. Open http://localhost:5678 to create the owner account.');
+  console.log(
+    `Done. Open http://localhost:${process.env.N8N_PORT ?? '5678'} to create the owner account.`,
+  );
 });
