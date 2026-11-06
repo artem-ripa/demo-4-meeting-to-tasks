@@ -153,7 +153,8 @@
           ]
         },
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "lowercaseHeaders": false
         }
       },
       "credentials": {
@@ -187,7 +188,8 @@
           ]
         },
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",
@@ -388,7 +390,8 @@
           ]
         },
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",
@@ -502,7 +505,8 @@
           ]
         },
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",
@@ -658,7 +662,8 @@
               "batchSize": 1,
               "batchInterval": 350
             }
-          }
+          },
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",
@@ -771,7 +776,8 @@
               "batchSize": 1,
               "batchInterval": 350
             }
-          }
+          },
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",
@@ -888,7 +894,8 @@
           ]
         },
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "lowercaseHeaders": false
         },
         "sendBody": true,
         "specifyBody": "json",

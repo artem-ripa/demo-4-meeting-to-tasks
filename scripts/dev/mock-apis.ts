@@ -128,6 +128,8 @@ function createPage(body: Json): Page {
   return page;
 }
 
+const NOTION_VERSION = '2026-03-11';
+
 function handleNotion(
   method: string,
   path: string,
@@ -273,6 +275,13 @@ const server = createServer((request, response) => {
     }
     if (path.startsWith('/__test/')) return handleControl(path, body, response);
     if (path.startsWith('/notion/')) {
+      // Older API versions have no data sources, and real Notion rejects those URLs.
+      if (request.headers['notion-version'] !== NOTION_VERSION) {
+        return send(response, 400, {
+          code: 'invalid_request_url',
+          message: 'Invalid request URL.',
+        });
+      }
       const [status, result] = handleNotion(
         request.method ?? 'GET',
         path.slice('/notion'.length),
