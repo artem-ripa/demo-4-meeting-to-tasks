@@ -110,7 +110,7 @@ You need Docker, Node.js 24 or newer, and accounts for OpenAI, Anthropic, Notion
 9. `npm run n8n:bootstrap` to import credentials and workflows and publish them.
 10. `npm run demo:audio`, then send `demo-audio/01-uk-explicit.mp3` to your bot and confirm the tasks.
 
-Telegram needs a public HTTPS URL, which is why ngrok is part of the setup. Any other HTTPS endpoint works if you set `WEBHOOK_URL` to it and skip the `tunnel` profile. If port 5678 is taken, change `N8N_PORT`.
+Telegram needs a public HTTPS URL, which is why ngrok is part of the setup. The tunnel exposes only webhooks and the OAuth callback, so the n8n editor is reachable only at `http://localhost:5678`. Any other HTTPS endpoint works if you set `WEBHOOK_URL` to it and skip the `tunnel` profile, but then you must apply the same restriction yourself and create the n8n owner account before going public. If port 5678 is taken, change `N8N_PORT`.
 
 **Google Drive intake (optional):** set the `GOOGLE_*` and `DRIVE_FOLDER_ID` values and run the bootstrap, complete OAuth for the credential in the n8n editor, then set `ENABLE_DRIVE_INTAKE=true` and run the bootstrap again.
 

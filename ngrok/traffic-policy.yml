@@ -1,0 +1,13 @@
+# Only webhooks and the Google OAuth callback are public.
+# The n8n editor, its API and its first-run setup page stay on localhost.
+on_http_request:
+  - expressions:
+      - >-
+        req.url.path.contains('..') ||
+        req.url.path.lowerAscii().contains('%2e') ||
+        !(req.url.path.startsWith('/webhook/') ||
+        req.url.path == '/rest/oauth2-credential/callback')
+    actions:
+      - type: deny
+        config:
+          status_code: 404
