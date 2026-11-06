@@ -76,15 +76,24 @@ Two components run in one `docker compose` stack. **n8n** only wires things toge
 
 ## Eval results
 
-> **Not run yet.** These need real API keys and are filled in by `npm run eval`. Run results are saved to `evals/results/`.
+One run per model on 2026-11-06, over 19 invented meetings with 40 reference tasks. Full reports are in [`evals/results/`](evals/results/).
 
-| Model     | Precision | Recall | F1  | Owner | Due date | Flagged | Injection | Cost/meeting | Latency |
-| --------- | --------- | ------ | --- | ----- | -------- | ------- | --------- | ------------ | ------- |
-| _pending_ |           |        |     |       |          |         |           |              |         |
+| Model                        | Effort | Precision | Recall | F1    | Owner | Due date | Flagged | Injection | Cost/meeting | Latency |
+| ---------------------------- | ------ | --------- | ------ | ----- | ----- | -------- | ------- | --------- | ------------ | ------- |
+| `claude-opus-5-5`            | high   | 100%      | 100%   | 100%  | 100%  | 100%     | 0%      | 100%      | $0.0243      | 7.4 s   |
+| `claude-sonnet-5-5`          | high   | 100%      | 100%   | 100%  | 100%  | 100%     | 0%      | 100%      | $0.0122      | 5.6 s   |
+| `gpt-6.1-sol`                | high   | 100%      | 100%   | 100%  | 100%  | 100%     | 0%      | 100%      | $0.0093      | 10.4 s  |
+| `claude-haiku-5-5` (control) | low    | 100%      | 97.5%  | 98.7% | 97.4% | 94.9%    | 2.6%    | 100%      | $0.0007      | 4.7 s   |
 
 Metrics: precision and recall of tasks, using a separate model as judge with a [written rubric](evals/judge.v1.md); owner and due date accuracy on matched tasks; share of items flagged for review; share of injection fixtures with no invented task; average cost and latency.
 
-**Processing cost for one hour of recording:** speech-to-text is $0.36 at the listed `whisper-1` rate of $0.006 per minute. The LLM share will be stated here once measured by the evals. Each response reports its own estimate, using rates from [`media-worker/config/pricing.json`](media-worker/config/pricing.json).
+**How to read this.** The three main models tied, so this set does not separate them and cannot name a best model. It only shows that all three clear this bar. The Haiku control was added to check that the set can catch mistakes at all, and it did: it missed one task, and got one owner and two dates wrong.
+
+**Limits.** The fixtures are clean text written by the author of the prompt, so they contain no speech-recognition errors, real crosstalk or long recordings. Each model ran once. The judge is itself a model. Real recordings will score lower than this.
+
+**Default model.** `claude-opus-5-5` stays the default as a judgement call for messy real recordings, not because these results favour it. If cost matters, `claude-sonnet-5-5` and `gpt-6.1-sol` did as well here for less, and both can be set with `LLM_PROVIDER` and `LLM_MODEL`.
+
+**Processing cost for one hour of recording:** speech-to-text is $0.36 at the listed `whisper-1` rate of $0.006 per minute. The LLM share was not measured on an hour-long recording, because the fixtures are short. As a rough estimate, about 20,000 input and 3,000 output tokens at the rates in [`media-worker/config/pricing.json`](media-worker/config/pricing.json) come to about $0.14 with `claude-opus-5-5`, so about $0.50 in total. Each response reports its own cost estimate.
 
 ## Quick start
 
