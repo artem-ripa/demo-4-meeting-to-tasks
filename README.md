@@ -9,14 +9,31 @@ Turn any meeting recording into reviewed Notion tasks in minutes.
 
 > Walkthrough video: _Loom link to be added._
 
-Screenshots to be added to `docs/screenshots/`:
+These come from a live run against real Telegram, OpenAI, Anthropic and Notion. The recordings are generated and the meetings and people are invented. Notion links are shortened in the images.
 
-1. `01-telegram-review.png`: review message with the summary, numbered tasks, ⚠️ marks and buttons.
-2. `02-telegram-confirmed.png`: confirmation message with links to the created tasks.
-3. `03-notion-meeting.png`: meeting page with summary, decisions, risks and cost.
-4. `04-notion-tasks.png`: Tasks database with owners, deadlines and source quotes.
-5. `05-n8n-process-meeting.png`: the `process-meeting` workflow in the n8n editor.
-6. `06-telegram-reminder.png`: a daily reminder and the manager digest.
+**Review in Telegram.** Nothing is created until a person confirms.
+
+![Review message with a summary, numbered tasks and buttons](docs/screenshots/01-telegram-review.png)
+
+**Confirmation** with a link to the meeting and to each task.
+
+![Confirmation message listing the created tasks](docs/screenshots/02-telegram-confirmed.png)
+
+**Meeting page in Notion.**
+
+![Notion meeting page with summary, decisions, open questions and risks](docs/screenshots/03-notion-meeting.png)
+
+**Tasks in Notion** with owners, deadlines and a link to the meeting.
+
+![Notion Tasks database](docs/screenshots/04-notion-tasks.png)
+
+**The `process-meeting` workflow in n8n.**
+
+![The process-meeting workflow in the n8n editor](docs/screenshots/05-n8n-process-meeting.png)
+
+**Daily digest for the manager.**
+
+![Daily task digest in Telegram](docs/screenshots/06-telegram-digest.png)
 
 ## The problem
 
