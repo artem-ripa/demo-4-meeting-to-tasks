@@ -31,17 +31,24 @@ runScript(async () => {
   }
 
   console.log('Importing workflows...');
-  compose(['exec', '-T', 'n8n', 'rm', '-rf', '/tmp/mtt-workflows']);
+  // docker cp leaves root-owned files that the n8n user cannot remove on the next run.
+  const removeWorkflowCopy = () =>
+    compose(['exec', '-T', '-u', 'root', 'n8n', 'rm', '-rf', '/tmp/mtt-workflows']);
+  removeWorkflowCopy();
   compose(['cp', 'n8n/workflows', 'n8n:/tmp/mtt-workflows']);
-  compose([
-    'exec',
-    '-T',
-    'n8n',
-    'n8n',
-    'import:workflow',
-    '--separate',
-    '--input=/tmp/mtt-workflows',
-  ]);
+  try {
+    compose([
+      'exec',
+      '-T',
+      'n8n',
+      'n8n',
+      'import:workflow',
+      '--separate',
+      '--input=/tmp/mtt-workflows',
+    ]);
+  } finally {
+    removeWorkflowCopy();
+  }
 
   console.log('Publishing workflows...');
   for (const id of workflowsToPublish(process.env)) {
