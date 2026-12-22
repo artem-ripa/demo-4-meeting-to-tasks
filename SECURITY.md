@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please use [GitHub private vulnerability reporting](https://github.com/artem14883/demo-4-meeting-to-tasks/security/advisories/new) rather than a public issue.
+Please use [GitHub private vulnerability reporting](https://github.com/artem-ripa/demo-4-meeting-to-tasks/security/advisories/new) rather than a public issue.
 
 ## Security model
 

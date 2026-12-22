@@ -2,12 +2,10 @@
 
 Turn any meeting recording into reviewed Notion tasks in minutes.
 
-[![CI](https://github.com/artem14883/demo-4-meeting-to-tasks/actions/workflows/ci.yml/badge.svg)](https://github.com/artem14883/demo-4-meeting-to-tasks/actions/workflows/ci.yml)
+[![CI](https://github.com/artem-ripa/demo-4-meeting-to-tasks/actions/workflows/ci.yml/badge.svg)](https://github.com/artem-ripa/demo-4-meeting-to-tasks/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Demo
-
-> Walkthrough video: _Loom link to be added._
 
 These come from a live run against real Telegram, OpenAI, Anthropic and Notion. The recordings are generated and the meetings and people are invented. Notion links are shortened in the images.
 
@@ -116,7 +114,7 @@ Metrics: precision and recall of tasks, using a separate model as judge with a [
 
 You need Docker, Node.js 24 or newer, and accounts for OpenAI, Anthropic, Notion, Telegram and ngrok.
 
-1. `git clone https://github.com/artem14883/demo-4-meeting-to-tasks.git && cd demo-4-meeting-to-tasks && npm ci`
+1. `git clone https://github.com/artem-ripa/demo-4-meeting-to-tasks.git && cd demo-4-meeting-to-tasks && npm ci`
 2. `cp .env.example .env`, then fill in the keys and generate each `change-me` value with `openssl rand -hex 32`.
 3. In Notion, create an [integration](https://www.notion.so/profile/integrations) and a parent page, connect the integration to the page, and set `NOTION_TOKEN` and `NOTION_PARENT_PAGE_ID`.
 4. `npm run notion:setup`, and copy the printed IDs into `.env`.
@@ -200,7 +198,7 @@ npm run eval             # real models, costs money
 
 ## Author
 
-Artem Ripa, [github.com/artem14883](https://github.com/artem14883)
+Artem Ripa, [github.com/artem-ripa](https://github.com/artem-ripa)
 
 ## License
 
